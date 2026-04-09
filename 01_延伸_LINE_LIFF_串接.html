@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>延伸教學：LINE LIFF 串接</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --surface2: #22263a;
+    --border: #2e3350;
+    --accent: #06c755;
+    --accent-dim: rgba(6,199,85,0.12);
+    --accent-border: rgba(6,199,85,0.3);
+    --purple: #6c63ff;
+    --text: #e8eaf6;
+    --text-muted: #8b92b8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans TC', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+  }
+
+  .hero {
+    background: linear-gradient(135deg, #0d1f14 0%, #0f1117 60%);
+    border-bottom: 1px solid var(--border);
+    padding: 3rem 2rem 2rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(circle at 50% 50%, rgba(6,199,85,0.06) 0%, transparent 70%);
+  }
+  .badge {
+    display: inline-block;
+    background: var(--accent-dim);
+    border: 1px solid var(--accent-border);
+    color: #4ddb87;
+    font-size: 0.73rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.28rem 0.9rem;
+    border-radius: 999px;
+    margin-bottom: 1rem;
+  }
+  .hero h1 { font-size: clamp(1.7rem, 4.5vw, 2.4rem); font-weight: 700; letter-spacing: -0.02em; }
+  .hero h1 .line-green { color: var(--accent); }
+  .hero p { color: var(--text-muted); font-size: 0.95rem; margin-top: 0.7rem; }
+
+  .container { max-width: 800px; margin: 0 auto; padding: 2.5rem 1.5rem 4rem; }
+
+  /* When to use */
+  .when-box {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 2.5rem;
+  }
+  @media(max-width:520px){ .when-box { grid-template-columns: 1fr; } }
+  .when-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.1rem 1.3rem;
+  }
+  .when-card h4 { font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); margin-bottom: 0.6rem; }
+  .when-card ul { list-style: none; }
+  .when-card ul li { font-size: 0.88rem; padding: 0.25rem 0; display: flex; gap: 0.5rem; }
+  .when-card ul li::before { content: '✓'; color: var(--accent); flex-shrink: 0; }
+  .when-card.no ul li::before { content: '✗'; color: #ff6b6b; }
+
+  /* Step system */
+  .phase-label {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--text-muted);
+    margin: 2.5rem 0 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+  }
+  .phase-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .step-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.4rem 1.5rem;
+    margin-bottom: 1rem;
+    position: relative;
+  }
+  .step-card::before {
+    content: attr(data-step);
+    position: absolute;
+    top: 1.2rem; left: -12px;
+    width: 24px; height: 24px;
+    background: var(--accent);
+    color: #0f1117;
+    font-size: 0.72rem;
+    font-weight: 700;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .step-card h3 { font-size: 0.97rem; font-weight: 600; margin-bottom: 0.5rem; }
+  .step-card p, .step-card li { font-size: 0.87rem; color: var(--text-muted); }
+  .step-card ul { list-style: none; margin-top: 0.5rem; }
+  .step-card ul li { padding: 0.2rem 0; display: flex; gap: 0.5rem; }
+  .step-card ul li::before { content: '›'; color: var(--accent); }
+
+  .img-placeholder {
+    background: var(--surface2);
+    border: 1px dashed var(--border);
+    border-radius: 8px;
+    padding: 1.5rem;
+    text-align: center;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    margin-top: 0.8rem;
+  }
+
+  code, .code {
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    font-size: 0.82rem;
+  }
+  .code-block {
+    background: #07090f;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1rem 1.2rem;
+    margin-top: 0.8rem;
+    overflow-x: auto;
+  }
+  .code-block pre { white-space: pre; color: #a8d4ff; font-family: 'SF Mono','Fira Code',monospace; font-size: 0.82rem; line-height: 1.6; }
+  .code-block .cm { color: #636e8a; }
+  .code-block .kw { color: #c792ea; }
+  .code-block .st { color: #c3e88d; }
+  .code-block .fn { color: #82aaff; }
+  .code-block .nm { color: #ffcb6b; }
+
+  .callout {
+    border-radius: 10px;
+    padding: 0.85rem 1.1rem;
+    font-size: 0.84rem;
+    margin-top: 0.9rem;
+    display: flex;
+    gap: 0.7rem;
+  }
+  .callout.tip  { background: rgba(6,199,85,0.07); border: 1px solid rgba(6,199,85,0.2); color: #80d4a0; }
+  .callout.warn { background: rgba(255,179,71,0.07); border: 1px solid rgba(255,179,71,0.2); color: #ffd080; }
+  .callout.info { background: rgba(108,99,255,0.07); border: 1px solid rgba(108,99,255,0.2); color: #b0a8ff; }
+
+  .link-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background: var(--accent-dim);
+    border: 1px solid var(--accent-border);
+    color: #4ddb87;
+    font-size: 0.78rem;
+    padding: 0.28rem 0.75rem;
+    border-radius: 6px;
+    text-decoration: none;
+    margin-top: 0.6rem;
+    transition: all 0.2s;
+  }
+  .link-btn:hover { background: rgba(6,199,85,0.2); }
+
+  .final-box {
+    background: linear-gradient(135deg, rgba(6,199,85,0.06), rgba(108,99,255,0.06));
+    border: 1px solid rgba(6,199,85,0.25);
+    border-radius: 16px;
+    padding: 2rem;
+    text-align: center;
+    margin-top: 3rem;
+  }
+  .final-box h2 { font-size: 1.2rem; color: var(--accent); margin-bottom: 0.5rem; }
+  .final-box p { color: var(--text-muted); font-size: 0.88rem; }
+
+  footer { text-align: center; padding: 2rem; color: var(--text-muted); font-size: 0.78rem; border-top: 1px solid var(--border); }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="badge">📦 延伸教學 · Extension</div>
+  <h1>LINE <span class="line-green">LIFF</span> 串接指南</h1>
+  <p>把你在 Vercel 部署好的網頁工具，直接嵌入 LINE 裡面</p>
+</div>
+
+<div class="container">
+
+  <!-- 什麼是 LIFF -->
+  <div class="phase-label">🤔 先搞清楚：LIFF 是什麼</div>
+  <div class="step-card" style="border-color: rgba(6,199,85,0.2);">
+    <h3 style="color: var(--accent);">LIFF = LINE Front-end Framework</h3>
+    <p>簡單說就是：讓你的網頁可以在 LINE 的內建瀏覽器裡打開，並且可以讀取使用者的 LINE 身分（名稱、頭像、User ID）。</p>
+    <br>
+    <p><strong style="color:var(--text)">使用情境：</strong>使用者點選 LINE 聊天室裡的選單或按鈕 → LINE 在 App 內開啟一個全螢幕網頁 → 這個網頁就是你用 Stitch + Antigravity 做的工具。</p>
+  </div>
+
+  <!-- 適合 vs 不適合 -->
+  <div class="when-box">
+    <div class="when-card">
+      <h4>✅ LIFF 適合這些場景</h4>
+      <ul>
+        <li>有複雜表單需要填寫</li>
+        <li>需要顯示圖表或視覺化資料</li>
+        <li>工具有多個畫面或流程</li>
+        <li>需要讀取使用者 LINE 身分</li>
+        <li>你的工具本來就是網頁版</li>
+      </ul>
+    </div>
+    <div class="when-card no">
+      <h4>❌ 改用 Messaging API 的情況</h4>
+      <ul>
+        <li>純文字問答互動</li>
+        <li>需要主動發訊息給使用者</li>
+        <li>工具邏輯在「對話」裡</li>
+        <li>使用者習慣用打字不用點選</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Phase 1 -->
+  <div class="phase-label">第一步｜LINE Developers 設定</div>
+
+  <div class="step-card" data-step="1">
+    <h3>申請 LINE Developers 帳號</h3>
+    <p>用你的個人 LINE 帳號登入即可。</p>
+    <a class="link-btn" href="https://developers.line.biz" target="_blank">→ 開啟 LINE Developers</a>
+  </div>
+
+  <div class="step-card" data-step="2">
+    <h3>建立 Provider</h3>
+    <p>點右上角「Console」→「Create a new provider」→ 輸入你的名稱（例如：Cofit Tools）。</p>
+    <div class="callout info">
+      <span>💡</span>
+      <span>Provider 就像一個容器，你以後所有的 LINE 工具（LIFF、Bot）都放在同一個 Provider 下面。</span>
+    </div>
+  </div>
+
+  <div class="step-card" data-step="3">
+    <h3>建立 LINE Login Channel</h3>
+    <ul>
+      <li>在你的 Provider 頁面點「Create a new channel」</li>
+      <li>選「LINE Login」</li>
+      <li>填入 Channel name（工具名稱）、描述</li>
+      <li>Channel type 選「Web app」</li>
+      <li>按「Create」</li>
+    </ul>
+  </div>
+
+  <div class="step-card" data-step="4">
+    <h3>建立 LIFF App</h3>
+    <ul>
+      <li>進入剛建立的 LINE Login Channel</li>
+      <li>點上方分頁「LIFF」</li>
+      <li>點「Add」</li>
+      <li>LIFF app name：填工具名稱</li>
+      <li>Size：選「Full」（全螢幕，最常用）</li>
+      <li>Endpoint URL：先隨便填 <code>https://example.com</code>（等 Vercel 部署完再來改）</li>
+      <li>Scopes：勾選「profile」和「openid」</li>
+      <li>按「Add」</li>
+    </ul>
+    <div class="callout tip">
+      <span>✅</span>
+      <span>建立完成後你會看到一組 <strong>LIFF ID</strong>（格式像 <code>1234567890-AbcDEFgh</code>）和 <strong>LIFF URL</strong>（<code>https://liff.line.me/1234567890-AbcDEFgh</code>）。把這兩個記下來。</span>
+    </div>
+  </div>
+
+  <!-- Phase 2 -->
+  <div class="phase-label">第二步｜修改你的 Vercel 網頁</div>
+
+  <div class="step-card" data-step="5">
+    <h3>在 Antigravity 加入 LIFF SDK</h3>
+    <p>在你的 HTML <code>&lt;head&gt;</code> 裡加入這一行，讓頁面可以使用 LIFF 功能：</p>
+    <div class="code-block"><pre><span class="cm">&lt;!-- 在 &lt;head&gt; 裡貼上這行 --&gt;</span>
+<span class="kw">&lt;script</span> <span class="nm">charset</span>=<span class="st">"utf-8"</span> <span class="nm">src</span>=<span class="st">"https://static.line-scdn.net/liff/edge/2/sdk.js"</span><span class="kw">&gt;&lt;/script&gt;</span></pre></div>
+    <div class="callout info">
+      <span>💡</span>
+      <span>在 Antigravity 裡下這個 prompt：「請在我的 HTML 的 &lt;head&gt; 標籤裡加入 LIFF SDK 的 script tag，src 是 https://static.line-scdn.net/liff/edge/2/sdk.js」</span>
+    </div>
+  </div>
+
+  <div class="step-card" data-step="6">
+    <h3>初始化 LIFF 並讀取使用者資料</h3>
+    <p>在你的 JavaScript 裡加入 LIFF 初始化程式碼：</p>
+    <div class="code-block"><pre><span class="cm">// 把 YOUR_LIFF_ID 換成你剛才記下的 LIFF ID</span>
+<span class="kw">const</span> <span class="nm">LIFF_ID</span> = <span class="st">"YOUR_LIFF_ID"</span>;
+
+<span class="kw">async function</span> <span class="fn">initLiff</span>() {
+  <span class="kw">await</span> liff.<span class="fn">init</span>({ liffId: <span class="nm">LIFF_ID</span> });
+
+  <span class="kw">if</span> (!liff.<span class="fn">isLoggedIn</span>()) {
+    liff.<span class="fn">login</span>(); <span class="cm">// 自動跳轉 LINE 登入</span>
+    <span class="kw">return</span>;
+  }
+
+  <span class="cm">// 取得使用者資料</span>
+  <span class="kw">const</span> <span class="nm">profile</span> = <span class="kw">await</span> liff.<span class="fn">getProfile</span>();
+  console.<span class="fn">log</span>(<span class="st">"使用者名稱："</span>, profile.displayName);
+  console.<span class="fn">log</span>(<span class="st">"使用者 ID："</span>, profile.userId);
+}
+
+<span class="fn">initLiff</span>();</pre></div>
+    <div class="callout tip">
+      <span>💡</span>
+      <span>叫 Antigravity 幫你做：「請在頁面載入時初始化 LIFF，LIFF ID 從環境變數 NEXT_PUBLIC_LIFF_ID 讀取，並在初始化後顯示使用者的名字在頁面標題旁邊」</span>
+    </div>
+  </div>
+
+  <div class="step-card" data-step="7">
+    <h3>把 LIFF_ID 存到環境變數</h3>
+    <p>LIFF ID 不算機密，但養成好習慣放環境變數方便管理：</p>
+    <ul>
+      <li>在 Vercel Dashboard → 你的專案 → Settings → Environment Variables</li>
+      <li>加入 <code>NEXT_PUBLIC_LIFF_ID</code>，值填入你的 LIFF ID</li>
+      <li>如果是純 HTML 專案，直接在 code 裡填入 LIFF ID 也可以</li>
+    </ul>
+  </div>
+
+  <!-- Phase 3 -->
+  <div class="phase-label">第三步｜更新 LIFF Endpoint URL</div>
+
+  <div class="step-card" data-step="8">
+    <h3>把 Vercel 網址填回 LINE Developers</h3>
+    <ul>
+      <li>部署完成後複製你的 Vercel URL（格式：<code>https://你的專案名.vercel.app</code>）</li>
+      <li>回到 LINE Developers Console → 你的 LIFF App</li>
+      <li>點「Edit」→ Endpoint URL 換成你的 Vercel URL</li>
+      <li>按「Update」</li>
+    </ul>
+    <div class="callout warn">
+      <span>⚠️</span>
+      <span>URL 必須是 https，不能是 http。Vercel 預設就是 https，不用擔心。</span>
+    </div>
+  </div>
+
+  <div class="step-card" data-step="9">
+    <h3>測試！用 LINE 掃 QR Code 開啟工具</h3>
+    <ul>
+      <li>在 LINE Developers 的 LIFF 頁面，找到你的 LIFF URL（<code>https://liff.line.me/...</code>）</li>
+      <li>用 LINE App 掃描旁邊的 QR Code</li>
+      <li>LINE 會跳出登入確認 → 同意後看到你的網頁工具</li>
+      <li>頁面應該能讀到你的 LINE 名稱了 🎉</li>
+    </ul>
+  </div>
+
+  <!-- Phase 4 Optional -->
+  <div class="phase-label">選配｜把 LIFF 加到 LINE 選單</div>
+
+  <div class="step-card" data-step="10">
+    <h3>設定 Rich Menu（LINE 選單按鈕）</h3>
+    <p>讓使用者在聊天室底部的選單按鈕就能開啟你的工具：</p>
+    <ul>
+      <li>需要先建立一個 <strong>Messaging API Channel</strong>（不只是 LINE Login）</li>
+      <li>在 LINE Official Account Manager 設計選單圖片</li>
+      <li>把按鈕的動作設定為「開啟 LIFF URL」</li>
+      <li>URL 填入你的 LIFF URL：<code>https://liff.line.me/你的LIFF_ID</code></li>
+    </ul>
+    <div class="callout info">
+      <span>💡</span>
+      <span>這步需要申請 LINE 官方帳號（目前免費方案可以做），如果只是要自己測試用，直接傳 LIFF URL 給朋友就好。</span>
+    </div>
+  </div>
+
+  <!-- Summary -->
+  <div class="final-box">
+    <h2>🎉 完成！你的工具現在在 LINE 裡了</h2>
+    <p style="margin-top:0.5rem">使用者點選 LIFF URL → LINE 內開啟你的 Vercel 網頁 → AI 工具直接可用<br><br>
+    <span style="color:var(--text-muted)">整個串接大概需要 30–45 分鐘。如果卡關，回到 LINE Developers 檢查 Endpoint URL 和 Scopes 設定是最常見的問題。</span></p>
+  </div>
+
+</div>
+
+<footer>Vibe Coding Workshop by Cofit &nbsp;·&nbsp; 延伸教學：LINE LIFF</footer>
+</body>
+</html>

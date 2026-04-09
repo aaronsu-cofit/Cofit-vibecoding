@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>延伸教學：LINE Messaging API + LLM Bot</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --surface2: #22263a;
+    --border: #2e3350;
+    --green: #06c755;
+    --green-dim: rgba(6,199,85,0.1);
+    --green-border: rgba(6,199,85,0.25);
+    --purple: #6c63ff;
+    --purple-dim: rgba(108,99,255,0.1);
+    --text: #e8eaf6;
+    --text-muted: #8b92b8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans TC', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+  }
+
+  .hero {
+    background: linear-gradient(135deg, #12101d 0%, #0f1117 60%);
+    border-bottom: 1px solid var(--border);
+    padding: 3rem 2rem 2rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(circle at 40% 60%, rgba(108,99,255,0.07) 0%, transparent 60%),
+                radial-gradient(circle at 70% 30%, rgba(6,199,85,0.05) 0%, transparent 50%);
+  }
+  .badge {
+    display: inline-block;
+    background: rgba(108,99,255,0.12);
+    border: 1px solid rgba(108,99,255,0.3);
+    color: #a89fff;
+    font-size: 0.73rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.28rem 0.9rem;
+    border-radius: 999px;
+    margin-bottom: 1rem;
+  }
+  .hero h1 { font-size: clamp(1.6rem, 4.5vw, 2.3rem); font-weight: 700; letter-spacing: -0.02em; }
+  .hero h1 .hl { color: var(--purple); }
+  .hero p { color: var(--text-muted); font-size: 0.95rem; margin-top: 0.7rem; }
+
+  .container { max-width: 800px; margin: 0 auto; padding: 2.5rem 1.5rem 4rem; }
+
+  /* Flow diagram */
+  .flow {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    overflow-x: auto;
+    padding: 1.5rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    margin-bottom: 2.5rem;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.3rem;
+  }
+  .flow-node {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.6rem 1rem;
+    font-size: 0.8rem;
+    text-align: center;
+    flex-shrink: 0;
+  }
+  .flow-node .icon { font-size: 1.2rem; display: block; margin-bottom: 0.2rem; }
+  .flow-node.highlight { border-color: var(--green); background: var(--green-dim); }
+  .flow-node.highlight2 { border-color: rgba(108,99,255,0.4); background: var(--purple-dim); }
+  .flow-arrow { color: var(--text-muted); font-size: 1.2rem; flex-shrink: 0; padding: 0 0.2rem; }
+
+  /* Phase label */
+  .phase-label {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--text-muted);
+    margin: 2.5rem 0 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+  }
+  .phase-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  /* Step cards */
+  .step-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.4rem 1.5rem 1.4rem 2.8rem;
+    margin-bottom: 1rem;
+    position: relative;
+  }
+  .step-num {
+    position: absolute;
+    top: 1.3rem; left: 1rem;
+    width: 22px; height: 22px;
+    background: var(--purple);
+    color: white;
+    font-size: 0.68rem;
+    font-weight: 700;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .step-card h3 { font-size: 0.97rem; font-weight: 600; margin-bottom: 0.5rem; }
+  .step-card p { font-size: 0.87rem; color: var(--text-muted); }
+  .step-card ul { list-style: none; margin-top: 0.5rem; }
+  .step-card ul li { font-size: 0.87rem; color: var(--text-muted); padding: 0.2rem 0; display: flex; gap: 0.5rem; }
+  .step-card ul li::before { content: '›'; color: var(--green); flex-shrink: 0; }
+
+  code { font-family: 'SF Mono','Fira Code',monospace; font-size: 0.83em; background: var(--surface2); padding: 0.1em 0.4em; border-radius: 4px; color: #a8d4ff; }
+
+  .code-block {
+    background: #07090f;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1rem 1.2rem;
+    margin-top: 0.8rem;
+    overflow-x: auto;
+    position: relative;
+  }
+  .code-block pre { white-space: pre; color: #a8d4ff; font-family: 'SF Mono','Fira Code',monospace; font-size: 0.8rem; line-height: 1.65; }
+  .code-block .cm { color: #636e8a; }
+  .code-block .kw { color: #c792ea; }
+  .code-block .st { color: #c3e88d; }
+  .code-block .fn { color: #82aaff; }
+  .code-block .nm { color: #ffcb6b; }
+  .code-lang {
+    position: absolute;
+    top: 0.5rem; right: 0.8rem;
+    font-size: 0.68rem;
+    color: var(--text-muted);
+    font-family: monospace;
+    text-transform: uppercase;
+  }
+
+  .callout {
+    border-radius: 10px;
+    padding: 0.85rem 1.1rem;
+    font-size: 0.84rem;
+    margin-top: 0.9rem;
+    display: flex;
+    gap: 0.7rem;
+  }
+  .callout.tip  { background: var(--green-dim); border: 1px solid var(--green-border); color: #80d4a0; }
+  .callout.warn { background: rgba(255,107,107,0.07); border: 1px solid rgba(255,107,107,0.2); color: #ffb3b3; }
+  .callout.info { background: var(--purple-dim); border: 1px solid rgba(108,99,255,0.25); color: #b0a8ff; }
+
+  .link-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background: var(--purple-dim);
+    border: 1px solid rgba(108,99,255,0.3);
+    color: #a89fff;
+    font-size: 0.78rem;
+    padding: 0.28rem 0.75rem;
+    border-radius: 6px;
+    text-decoration: none;
+    margin-top: 0.6rem;
+    transition: all 0.2s;
+  }
+  .link-btn:hover { background: rgba(108,99,255,0.2); }
+
+  .key-box {
+    background: var(--surface2);
+    border: 1px dashed var(--border);
+    border-radius: 10px;
+    padding: 1rem 1.2rem;
+    margin-top: 0.8rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.8rem;
+  }
+  @media(max-width:480px){ .key-box { grid-template-columns: 1fr; } }
+  .key-field label { display: block; font-size: 0.72rem; color: var(--text-muted); margin-bottom: 0.3rem; }
+  .key-field input {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0.45rem 0.8rem;
+    color: var(--text);
+    font-family: monospace;
+    font-size: 0.8rem;
+    outline: none;
+  }
+  .key-field input:focus { border-color: var(--purple); }
+
+  .final-box {
+    background: linear-gradient(135deg, rgba(108,99,255,0.07), rgba(6,199,85,0.05));
+    border: 1px solid rgba(108,99,255,0.3);
+    border-radius: 16px;
+    padding: 2rem;
+    text-align: center;
+    margin-top: 3rem;
+  }
+  .final-box h2 { font-size: 1.2rem; color: #a89fff; margin-bottom: 0.5rem; }
+  .final-box p { color: var(--text-muted); font-size: 0.88rem; }
+
+  footer { text-align: center; padding: 2rem; color: var(--text-muted); font-size: 0.78rem; border-top: 1px solid var(--border); }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="badge">🤖 延伸教學 · Extension</div>
+  <h1>LINE Messaging API<br><span class="hl">LLM Chatbot</span> 串接指南</h1>
+  <p>讓使用者在 LINE 聊天視窗傳訊息，你的 AI 直接回覆</p>
+</div>
+
+<div class="container">
+
+  <!-- Flow -->
+  <div class="flow">
+    <div class="flow-node">
+      <span class="icon">👤</span>使用者<br>傳訊息
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-node highlight">
+      <span class="icon">💬</span>LINE<br>伺服器
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-node">
+      <span class="icon">▲</span>Vercel<br>Webhook
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-node highlight2">
+      <span class="icon">✨</span>Gemini<br>API
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-node">
+      <span class="icon">▲</span>Vercel<br>回覆 LINE
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-node highlight">
+      <span class="icon">💬</span>使用者<br>看到回覆
+    </div>
+  </div>
+
+  <!-- Phase 1 LINE Setup -->
+  <div class="phase-label">第一步｜LINE Developers 設定</div>
+
+  <div class="step-card">
+    <div class="step-num">1</div>
+    <h3>建立 Messaging API Channel</h3>
+    <ul>
+      <li>前往 <a href="https://developers.line.biz" target="_blank" style="color:var(--green)">LINE Developers Console</a>，用 LINE 帳號登入</li>
+      <li>選擇或建立一個 Provider</li>
+      <li>點「Create a new channel」→ 選「Messaging API」</li>
+      <li>填入 Channel name（你的 Bot 名稱）和描述</li>
+      <li>按「Create」</li>
+    </ul>
+  </div>
+
+  <div class="step-card">
+    <div class="step-num">2</div>
+    <h3>取得 Channel Secret 和 Access Token</h3>
+    <p>進入你的 Messaging API Channel，找到以下兩個值並記下來：</p>
+    <ul>
+      <li>「Basic settings」分頁 → <strong style="color:var(--text)">Channel secret</strong>（點 Issue 生成）</li>
+      <li>「Messaging API」分頁 → <strong style="color:var(--text)">Channel access token</strong>（點 Issue 生成）</li>
+    </ul>
+    <div class="key-box">
+      <div class="key-field">
+        <label>📋 Channel Secret</label>
+        <input type="text" id="ch-secret" placeholder="貼入 Channel Secret" oninput="saveKey('ch_secret', this.value)">
+      </div>
+      <div class="key-field">
+        <label>📋 Channel Access Token</label>
+        <input type="text" id="ch-token" placeholder="貼入 Access Token" oninput="saveKey('ch_token', this.value)">
+      </div>
+    </div>
+    <div class="callout warn">
+      <span>⚠️</span>
+      <span>這兩個值等同密碼，不能寫在程式碼裡公開。等一下我們會存到 Vercel 環境變數。</span>
+    </div>
+  </div>
+
+  <!-- Phase 2 Code -->
+  <div class="phase-label">第二步｜在 Antigravity 加入 Webhook 邏輯</div>
+
+  <div class="step-card">
+    <div class="step-num">3</div>
+    <h3>請 Antigravity 幫你加入 LINE Bot 的 Webhook 端點</h3>
+    <p>在 Antigravity 輸入以下 prompt：</p>
+    <div class="callout info">
+      <span>💬</span>
+      <span>「請幫我在這個 Vercel 專案裡加入一個 /api/callback 的 POST endpoint，接收 LINE Messaging API 的 webhook。當收到使用者訊息時，把訊息傳給 Gemini API（model: gemini-1.5-flash），請 Gemini 以繁體中文回覆，然後用 LINE Reply API 把回覆傳回給使用者。LINE Channel Secret 和 Access Token 從環境變數 LINE_CHANNEL_SECRET 和 LINE_CHANNEL_ACCESS_TOKEN 讀取，Gemini API Key 從 GEMINI_API_KEY 讀取。」</span>
+    </div>
+    <div class="callout tip">
+      <span>✅</span>
+      <span>Antigravity 會自動幫你安裝 <code>@line/bot-sdk</code> 和 <code>@google/generative-ai</code> 這兩個套件，並生成完整的 webhook handler。</span>
+    </div>
+  </div>
+
+  <div class="step-card">
+    <div class="step-num">4</div>
+    <h3>生成的 Webhook 程式碼大概長這樣</h3>
+    <p>（參考用，Antigravity 會自動生成，不需要手動貼）</p>
+    <div class="code-block">
+      <span class="code-lang">javascript (api/callback.js)</span>
+      <pre><span class="kw">import</span> { middleware, messagingApi } <span class="kw">from</span> <span class="st">'@line/bot-sdk'</span>;
+<span class="kw">import</span> { GoogleGenerativeAI } <span class="kw">from</span> <span class="st">'@google/generative-ai'</span>;
+
+<span class="kw">const</span> <span class="nm">lineConfig</span> = {
+  channelSecret: process.env.<span class="nm">LINE_CHANNEL_SECRET</span>,
+  channelAccessToken: process.env.<span class="nm">LINE_CHANNEL_ACCESS_TOKEN</span>,
+};
+
+<span class="kw">const</span> <span class="nm">client</span> = <span class="kw">new</span> messagingApi.<span class="fn">MessagingApiClient</span>(<span class="nm">lineConfig</span>);
+<span class="kw">const</span> <span class="nm">genAI</span> = <span class="kw">new</span> <span class="fn">GoogleGenerativeAI</span>(process.env.<span class="nm">GEMINI_API_KEY</span>);
+
+<span class="kw">export default async function</span> <span class="fn">handler</span>(req, res) {
+  <span class="cm">// 驗證來自 LINE 的請求</span>
+  <span class="kw">const</span> <span class="nm">events</span> = req.body.events;
+
+  <span class="kw">for</span> (<span class="kw">const</span> <span class="nm">event</span> <span class="kw">of</span> <span class="nm">events</span>) {
+    <span class="kw">if</span> (<span class="nm">event</span>.type !== <span class="st">'message'</span>) <span class="kw">continue</span>;
+
+    <span class="kw">const</span> <span class="nm">userMessage</span> = <span class="nm">event</span>.message.text;
+
+    <span class="cm">// 呼叫 Gemini</span>
+    <span class="kw">const</span> <span class="nm">model</span> = <span class="nm">genAI</span>.<span class="fn">getGenerativeModel</span>({ model: <span class="st">'gemini-1.5-flash'</span> });
+    <span class="kw">const</span> <span class="nm">result</span> = <span class="kw">await</span> <span class="nm">model</span>.<span class="fn">generateContent</span>(<span class="nm">userMessage</span>);
+    <span class="kw">const</span> <span class="nm">reply</span> = <span class="nm">result</span>.response.<span class="fn">text</span>();
+
+    <span class="cm">// 回覆使用者</span>
+    <span class="kw">await</span> <span class="nm">client</span>.<span class="fn">replyMessage</span>({
+      replyToken: <span class="nm">event</span>.replyToken,
+      messages: [{ type: <span class="st">'text'</span>, text: <span class="nm">reply</span> }],
+    });
+  }
+
+  res.<span class="fn">status</span>(200).<span class="fn">json</span>({ status: <span class="st">'ok'</span> });
+}</pre>
+    </div>
+  </div>
+
+  <!-- Phase 3 Deploy -->
+  <div class="phase-label">第三步｜設定環境變數 + 部署</div>
+
+  <div class="step-card">
+    <div class="step-num">5</div>
+    <h3>在 Vercel 加入三個環境變數</h3>
+    <ul>
+      <li>Vercel Dashboard → 你的專案 → Settings → Environment Variables</li>
+      <li>新增 <code>LINE_CHANNEL_SECRET</code>：貼入 Channel Secret</li>
+      <li>新增 <code>LINE_CHANNEL_ACCESS_TOKEN</code>：貼入 Access Token</li>
+      <li>新增 <code>GEMINI_API_KEY</code>：貼入 Gemini API Key</li>
+      <li>按「Save」，然後重新部署（Redeploy）</li>
+    </ul>
+    <div class="callout tip">
+      <span>✅</span>
+      <span>這三個值都存在 Vercel，程式碼裡完全看不到，上傳到 GitHub 也沒有任何安全問題。</span>
+    </div>
+  </div>
+
+  <div class="step-card">
+    <div class="step-num">6</div>
+    <h3>把 Vercel URL 設定為 LINE Webhook</h3>
+    <ul>
+      <li>複製你的 Vercel URL，格式：<code>https://你的專案.vercel.app</code></li>
+      <li>回到 LINE Developers → Messaging API 分頁</li>
+      <li>找到「Webhook URL」，填入：<code>https://你的專案.vercel.app/api/callback</code></li>
+      <li>打開「Use webhook」開關</li>
+      <li>按「Verify」確認連線成功（顯示 Success）</li>
+    </ul>
+    <div class="callout warn">
+      <span>⚠️</span>
+      <span>Verify 失敗最常見的原因：URL 路徑打錯（注意 <code>/api/callback</code> 不要漏掉）、或是環境變數還沒 Redeploy 生效。</span>
+    </div>
+  </div>
+
+  <!-- Phase 4 Test -->
+  <div class="phase-label">第四步｜測試你的 Bot</div>
+
+  <div class="step-card">
+    <div class="step-num">7</div>
+    <h3>用 LINE 掃描 QR Code，加入你的 Bot 好友</h3>
+    <ul>
+      <li>LINE Developers → Messaging API 分頁，找到 QR Code</li>
+      <li>用 LINE App 掃描，加入 Bot 為好友</li>
+      <li>傳一則訊息給它！</li>
+    </ul>
+    <div class="callout tip">
+      <span>🎉</span>
+      <span>Bot 回覆了嗎？恭喜！你現在有一個跑在 Vercel 上、由 Gemini 驅動的 LINE AI Bot，完全免費。</span>
+    </div>
+  </div>
+
+  <!-- Phase 5 Upgrade -->
+  <div class="phase-label">選配｜讓你的 Bot 更聰明</div>
+
+  <div class="step-card">
+    <div class="step-num">★</div>
+    <h3>加入 System Prompt，讓 Bot 有專屬個性</h3>
+    <p>在 Antigravity 說：「請幫我在呼叫 Gemini 前加入 system prompt，告訴它：你是一個專業的職場溝通顧問，請以溫暖、直接的語氣用繁體中文回覆，每次回覆提供 2–3 個不同風格的建議版本。」</p>
+    <div class="code-block">
+      <pre><span class="kw">const</span> <span class="nm">result</span> = <span class="kw">await</span> <span class="nm">model</span>.<span class="fn">generateContent</span>({
+  contents: [{
+    role: <span class="st">'user'</span>,
+    parts: [{ text: <span class="nm">userMessage</span> }]
+  }],
+  systemInstruction: <span class="st">`你是一個專業的職場溝通顧問。
+請以溫暖、直接的語氣用繁體中文回覆。
+每次提供 2-3 個不同風格的建議版本。`</span>
+});</pre>
+    </div>
+  </div>
+
+  <div class="step-card">
+    <div class="step-num">★</div>
+    <h3>加入對話記憶（進階）</h3>
+    <p>讓 Bot 記得同一個使用者這次對話的脈絡，請 Antigravity 幫你加入：</p>
+    <ul>
+      <li>用 Vercel KV（免費版 Redis）儲存每個 userId 的對話歷史</li>
+      <li>每次傳訊息時帶入過去幾輪的對話給 Gemini</li>
+    </ul>
+    <div class="callout info">
+      <span>💡</span>
+      <span>這個功能稍微複雜一點，建議先讓基本版跑起來之後再加。Prompt：「請幫我用 Vercel KV 儲存每個 LINE userId 的對話歷史，每次呼叫 Gemini 時帶入最近 5 輪對話。」</span>
+    </div>
+  </div>
+
+  <!-- Final -->
+  <div class="final-box">
+    <h2>🤖 你的 LINE AI Bot 上線了！</h2>
+    <p style="margin-top:0.5rem">
+      整個流程大概需要 30–45 分鐘。<br>
+      之後你可以改 System Prompt，讓同一個 Bot 服務不同用途——客服助理、銷售話術、內部問答都行。<br><br>
+      <span style="color:var(--text-muted)">有問題就貼錯誤訊息給 Antigravity，它會幫你 debug。</span>
+    </p>
+  </div>
+
+</div>
+
+<footer>Vibe Coding Workshop by Cofit &nbsp;·&nbsp; 延伸教學：LINE Messaging API</footer>
+
+<script>
+  // Restore saved keys
+  ['ch_secret','ch_token'].forEach(k => {
+    const val = localStorage.getItem('vw_' + k);
+    if (val) {
+      const input = document.getElementById(k === 'ch_secret' ? 'ch-secret' : 'ch-token');
+      if (input) input.value = val;
+    }
+  });
+  function saveKey(name, val) {
+    localStorage.setItem('vw_' + name, val);
+  }
+</script>
+</body>
+</html>

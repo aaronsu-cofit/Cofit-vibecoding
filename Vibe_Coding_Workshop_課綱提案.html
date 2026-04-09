@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vibe Coding Workshop｜課綱提案</title>
+<style>
+  :root {
+    --bg: #f8f9fc;
+    --white: #ffffff;
+    --border: #e4e8f0;
+    --text: #1a1e2e;
+    --text-muted: #6b7594;
+    --accent: #4f46e5;
+    --accent-light: #eef2ff;
+    --accent-mid: #c7d2fe;
+    --green: #059669;
+    --green-light: #ecfdf5;
+    --green-mid: #a7f3d0;
+    --orange: #d97706;
+    --orange-light: #fffbeb;
+    --red: #dc2626;
+    --red-light: #fef2f2;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    font-size: 15px;
+  }
+
+  /* ── Print styles ── */
+  @media print {
+    body { background: white; font-size: 13px; }
+    .no-print { display: none !important; }
+    .page-break { page-break-before: always; }
+    .section-card { box-shadow: none !important; border: 1px solid #ddd !important; }
+    .hero { background: #4f46e5 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+
+  /* ── Top bar ── */
+  .top-bar {
+    background: var(--accent);
+    padding: 0.6rem 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .top-bar .label { color: rgba(255,255,255,0.8); font-size: 0.75rem; letter-spacing: 0.08em; }
+  .top-bar .date { color: rgba(255,255,255,0.7); font-size: 0.75rem; }
+
+  /* ── Hero ── */
+  .hero {
+    background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+    color: white;
+    padding: 3.5rem 2.5rem 3rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::after {
+    content: '';
+    position: absolute;
+    bottom: -2px; left: 0; right: 0;
+    height: 40px;
+    background: var(--bg);
+    clip-path: ellipse(55% 100% at 50% 100%);
+  }
+  .hero-inner { max-width: 900px; margin: 0 auto; }
+  .hero-tag {
+    display: inline-block;
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.3);
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 0.25rem 0.8rem;
+    border-radius: 999px;
+    margin-bottom: 1.2rem;
+  }
+  .hero h1 {
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    margin-bottom: 0.8rem;
+  }
+  .hero-sub {
+    font-size: 1rem;
+    opacity: 0.85;
+    max-width: 560px;
+    margin-bottom: 2rem;
+  }
+  .hero-stats {
+    display: flex;
+    gap: 2.5rem;
+    flex-wrap: wrap;
+  }
+  .stat { }
+  .stat-num {
+    font-size: 1.8rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .stat-label {
+    font-size: 0.78rem;
+    opacity: 0.75;
+    margin-top: 0.2rem;
+  }
+
+  /* ── Layout ── */
+  .main { max-width: 960px; margin: 0 auto; padding: 2.5rem 2rem 5rem; }
+
+  /* ── Section title ── */
+  .section-title {
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--accent);
+    font-weight: 700;
+    margin: 2.8rem 0 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .section-title::after { content: ''; flex: 1; height: 1px; background: var(--accent-mid); }
+
+  /* ── Cards ── */
+  .section-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.6rem 2rem;
+    margin-bottom: 1rem;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+  }
+
+  /* ── Summary grid ── */
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+  @media(max-width:640px){ .summary-grid { grid-template-columns: 1fr 1fr; } }
+  .summary-cell {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.1rem 1.3rem;
+  }
+  .summary-cell .cell-label {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 0.35rem;
+  }
+  .summary-cell .cell-val {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .summary-cell .cell-val.accent { color: var(--accent); }
+  .summary-cell .cell-val.green { color: var(--green); }
+
+  /* ── Goal box ── */
+  .goal-box {
+    background: var(--accent-light);
+    border: 1px solid var(--accent-mid);
+    border-left: 4px solid var(--accent);
+    border-radius: 10px;
+    padding: 1.2rem 1.5rem;
+    margin-bottom: 1rem;
+    font-size: 0.93rem;
+  }
+  .goal-box h4 { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); margin-bottom: 0.6rem; }
+  .goal-box p { color: var(--text); line-height: 1.65; }
+
+  /* ── Tool table ── */
+  .tool-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 0.8rem;
+    margin-bottom: 0.5rem;
+  }
+  @media(max-width:700px){ .tool-grid { grid-template-columns: repeat(3, 1fr); } }
+  .tool-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1rem;
+    text-align: center;
+  }
+  .tool-icon { font-size: 1.6rem; margin-bottom: 0.4rem; }
+  .tool-name { font-size: 0.82rem; font-weight: 600; margin-bottom: 0.2rem; }
+  .tool-desc { font-size: 0.72rem; color: var(--text-muted); }
+  .tool-free {
+    display: inline-block;
+    background: var(--green-light);
+    color: var(--green);
+    font-size: 0.64rem;
+    font-weight: 600;
+    padding: 0.1rem 0.5rem;
+    border-radius: 999px;
+    margin-top: 0.4rem;
+    border: 1px solid var(--green-mid);
+  }
+  .arrow-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.5rem 0 1rem;
+    gap: 0;
+  }
+  .arrow-step {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    flex: 1;
+    justify-content: center;
+  }
+  .arrow-label {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    text-align: center;
+  }
+  .arrow-sym { color: var(--accent-mid); font-size: 1.3rem; padding: 0 0.3rem; }
+
+  /* ── Timeline ── */
+  .timeline { position: relative; }
+  .tl-item {
+    display: flex;
+    gap: 1.5rem;
+    margin-bottom: 0;
+    position: relative;
+  }
+  .tl-left {
+    width: 100px;
+    flex-shrink: 0;
+    text-align: right;
+    padding-top: 1.4rem;
+  }
+  .tl-time {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .tl-min {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+  }
+  .tl-line-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex-shrink: 0;
+    width: 24px;
+  }
+  .tl-dot {
+    width: 12px; height: 12px;
+    background: var(--accent);
+    border-radius: 50%;
+    margin-top: 1.65rem;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 1;
+  }
+  .tl-dot.green { background: var(--green); }
+  .tl-dot.orange { background: var(--orange); }
+  .tl-line {
+    width: 2px;
+    flex: 1;
+    background: var(--border);
+    min-height: 20px;
+  }
+  .tl-item:last-child .tl-line { display: none; }
+  .tl-content {
+    flex: 1;
+    padding: 1.2rem 0 1.5rem;
+  }
+  .tl-header {
+    display: flex;
+    align-items: baseline;
+    gap: 0.7rem;
+    margin-bottom: 0.4rem;
+    flex-wrap: wrap;
+  }
+  .tl-title { font-size: 1rem; font-weight: 600; }
+  .tl-badge {
+    font-size: 0.7rem;
+    padding: 0.15rem 0.6rem;
+    border-radius: 999px;
+    font-weight: 600;
+  }
+  .badge-core { background: var(--accent-light); color: var(--accent); border: 1px solid var(--accent-mid); }
+  .badge-hands { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+  .badge-deploy { background: var(--green-light); color: var(--green); border: 1px solid var(--green-mid); }
+  .tl-desc { font-size: 0.87rem; color: var(--text-muted); line-height: 1.6; }
+  .tl-items-list {
+    list-style: none;
+    margin-top: 0.6rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+  .tl-items-list li {
+    font-size: 0.84rem;
+    color: var(--text-muted);
+    display: flex;
+    gap: 0.5rem;
+  }
+  .tl-items-list li::before { content: '›'; color: var(--accent); font-weight: 700; flex-shrink: 0; }
+
+  /* ── Outcome chips ── */
+  .outcome-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.8rem;
+  }
+  @media(max-width:560px){ .outcome-grid { grid-template-columns: 1fr; } }
+  .outcome-card {
+    border-radius: 10px;
+    padding: 1rem 1.2rem;
+    border: 1px solid;
+  }
+  .outcome-card.indigo { background: var(--accent-light); border-color: var(--accent-mid); }
+  .outcome-card.green  { background: var(--green-light);  border-color: var(--green-mid); }
+  .outcome-card h4 { font-size: 0.8rem; font-weight: 700; margin-bottom: 0.35rem; }
+  .outcome-card.indigo h4 { color: var(--accent); }
+  .outcome-card.green  h4 { color: var(--green); }
+  .outcome-card p { font-size: 0.84rem; color: var(--text); line-height: 1.5; }
+
+  /* ── Pre-work table ── */
+  .prep-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.8rem;
+  }
+  @media(max-width:560px){ .prep-grid { grid-template-columns: 1fr; } }
+  .prep-item {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.9rem 1.1rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.8rem;
+  }
+  .prep-num {
+    width: 22px; height: 22px;
+    background: var(--accent);
+    color: white;
+    font-size: 0.7rem;
+    font-weight: 700;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .prep-text h5 { font-size: 0.88rem; font-weight: 600; margin-bottom: 0.15rem; }
+  .prep-text p  { font-size: 0.78rem; color: var(--text-muted); }
+
+  /* ── Extension ── */
+  .ext-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+  @media(max-width:560px){ .ext-grid { grid-template-columns: 1fr; } }
+  .ext-card {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.3rem 1.4rem;
+    background: var(--white);
+  }
+  .ext-card h4 { font-size: 0.92rem; font-weight: 700; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem; }
+  .ext-card p { font-size: 0.83rem; color: var(--text-muted); line-height: 1.55; }
+  .ext-when { font-size: 0.75rem; color: var(--text-muted); margin-top: 0.5rem; font-style: italic; }
+
+  /* ── Risk table ── */
+  .risk-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+  .risk-table th {
+    background: var(--bg);
+    padding: 0.6rem 1rem;
+    text-align: left;
+    font-size: 0.73rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    border-bottom: 2px solid var(--border);
+  }
+  .risk-table td {
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  .risk-table tr:last-child td { border-bottom: none; }
+  .risk-level {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 0.15rem 0.55rem;
+    border-radius: 999px;
+  }
+  .level-low    { background: var(--green-light); color: var(--green); }
+  .level-medium { background: var(--orange-light); color: var(--orange); }
+  .level-high   { background: var(--red-light); color: var(--red); }
+
+  /* ── Print button ── */
+  .print-btn {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 50px;
+    padding: 0.7rem 1.5rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(79,70,229,0.35);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: all 0.2s;
+    z-index: 100;
+  }
+  .print-btn:hover { background: #4338ca; transform: translateY(-1px); box-shadow: 0 6px 16px rgba(79,70,229,0.4); }
+
+  /* ── Footer ── */
+  footer {
+    text-align: center;
+    padding: 2rem;
+    color: var(--text-muted);
+    font-size: 0.78rem;
+    border-top: 1px solid var(--border);
+    background: var(--white);
+  }
+
+  @media(max-width:640px){
+    .hero { padding: 2.5rem 1.5rem 2.5rem; }
+    .main { padding: 2rem 1rem 4rem; }
+    .hero-stats { gap: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Top bar -->
+<div class="top-bar no-print">
+  <span class="label">📋 Workshop 課綱提案</span>
+  <span class="date" id="today"></span>
+</div>
+
+<!-- Hero -->
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-tag">Internal Training Proposal</div>
+    <h1>Vibe Coding Workshop<br>讓業務團隊學會用 AI 開發工具</h1>
+    <p class="hero-sub">為非技術背景同仁設計的 2 小時工作坊，從需求發想到產品上線，完整走過一次。</p>
+    <div class="hero-stats">
+      <div class="stat">
+        <div class="stat-num">2 hr</div>
+        <div class="stat-label">課程時長</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">5</div>
+        <div class="stat-label">使用工具（全免費）</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">100%</div>
+        <div class="stat-label">課程結束即可上線</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">0</div>
+        <div class="stat-label">程式背景需求</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Main -->
+<div class="main">
+
+  <!-- ── 概述 ── -->
+  <div class="section-title">📌 Workshop 概述</div>
+
+  <div class="summary-grid">
+    <div class="summary-cell">
+      <div class="cell-label">活動名稱</div>
+      <div class="cell-val">Vibe Coding Workshop</div>
+    </div>
+    <div class="summary-cell">
+      <div class="cell-label">時間長度</div>
+      <div class="cell-val accent">2 小時（含課前準備）</div>
+    </div>
+    <div class="summary-cell">
+      <div class="cell-label">目標受眾</div>
+      <div class="cell-val">無程式背景的業務部門同仁</div>
+    </div>
+    <div class="summary-cell">
+      <div class="cell-label">授課方式</div>
+      <div class="cell-val">全程實作，邊講邊做</div>
+    </div>
+    <div class="summary-cell">
+      <div class="cell-label">成本</div>
+      <div class="cell-val green">全工具免費方案</div>
+    </div>
+    <div class="summary-cell">
+      <div class="cell-label">延伸教材</div>
+      <div class="cell-val">LINE LIFF & Messaging API</div>
+    </div>
+  </div>
+
+  <div class="goal-box">
+    <h4>📎 核心目標</h4>
+    <p>讓業務、行銷、客服等部門的同仁，在不需要程式背景的情況下，能透過 AI 工具將自己工作中的重複性痛點直接做成可用的網頁工具，課程結束時每位學員都擁有一個真實部署在網路上、立即可用的成品。長期目標是縮短業務端驗證工具想法的週期，減少對工程部門的非核心依賴，並讓各部門有機會探索可延伸為新業務的工具原型。</p>
+  </div>
+
+  <!-- ── 工具鏈 ── -->
+  <div class="section-title">🛠 使用工具鏈</div>
+  <div class="section-card">
+    <div class="tool-grid">
+      <div class="tool-card">
+        <div class="tool-icon">🎨</div>
+        <div class="tool-name">Google Stitch</div>
+        <div class="tool-desc">用自然語言設計 UI</div>
+        <span class="tool-free">免費 Beta</span>
+      </div>
+      <div class="tool-card">
+        <div class="tool-icon">🪐</div>
+        <div class="tool-name">Antigravity</div>
+        <div class="tool-desc">AI 全端開發 IDE</div>
+        <span class="tool-free">免費方案</span>
+      </div>
+      <div class="tool-card">
+        <div class="tool-icon">✨</div>
+        <div class="tool-name">Gemini API</div>
+        <div class="tool-desc">AI 能力 by Google</div>
+        <span class="tool-free">免費額度</span>
+      </div>
+      <div class="tool-card">
+        <div class="tool-icon">🐙</div>
+        <div class="tool-name">GitHub</div>
+        <div class="tool-desc">程式碼版本控制</div>
+        <span class="tool-free">免費</span>
+      </div>
+      <div class="tool-card">
+        <div class="tool-icon">▲</div>
+        <div class="tool-name">Vercel</div>
+        <div class="tool-desc">一鍵部署上線</div>
+        <span class="tool-free">免費方案</span>
+      </div>
+    </div>
+    <div class="arrow-wrap">
+      <span style="font-size:0.78rem;color:var(--text-muted);margin-right:0.5rem">工作流程：</span>
+      <span class="arrow-label">Stitch<br>設計 UI</span>
+      <span class="arrow-sym">→</span>
+      <span class="arrow-label">Antigravity<br>建立邏輯</span>
+      <span class="arrow-sym">→</span>
+      <span class="arrow-label">Gemini<br>加入 AI</span>
+      <span class="arrow-sym">→</span>
+      <span class="arrow-label">GitHub<br>存版本</span>
+      <span class="arrow-sym">→</span>
+      <span class="arrow-label">Vercel<br>上線</span>
+    </div>
+  </div>
+
+  <!-- ── 課程大綱 ── -->
+  <div class="section-title">🗓 課程大綱（120 分鐘）</div>
+  <div class="section-card">
+    <div class="timeline">
+
+      <div class="tl-item">
+        <div class="tl-left">
+          <div class="tl-time">0:00</div>
+          <div class="tl-min">20 分鐘</div>
+        </div>
+        <div class="tl-line-wrap">
+          <div class="tl-dot"></div>
+          <div class="tl-line"></div>
+        </div>
+        <div class="tl-content">
+          <div class="tl-header">
+            <span class="tl-title">找到你的工具：需求發掘與工具定義</span>
+            <span class="tl-badge badge-core">概念 + 練習</span>
+          </div>
+          <div class="tl-desc">透過四個引導問題，讓每位學員找到自己工作中最值得做成工具的痛點，並對應到四種工具模板（AI 內容生成器、計算工具、資料整理工具、知識問答助理），確保每個人的產出對自己有實際意義。</div>
+          <ul class="tl-items-list">
+            <li>學員填寫工具發掘清單（我重複做的事、我常查的東西、我常寫的內容）</li>
+            <li>將需求對應到 4 種工具模板，決定今天要做什麼</li>
+            <li>練習：用一句話說清楚你要做的工具</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-left">
+          <div class="tl-time">0:20</div>
+          <div class="tl-min">15 分鐘</div>
+        </div>
+        <div class="tl-line-wrap">
+          <div class="tl-dot"></div>
+          <div class="tl-line"></div>
+        </div>
+        <div class="tl-content">
+          <div class="tl-header">
+            <span class="tl-title">Google Stitch：用說的設計你的 UI</span>
+            <span class="tl-badge badge-hands">實作</span>
+          </div>
+          <div class="tl-desc">介紹 Vibe Design 的概念，帶大家在 Stitch 輸入自己工具的 UI 描述，學習如何把口語需求轉換成清晰的設計 Prompt，快速生成可視覺化的介面原型。</div>
+          <ul class="tl-items-list">
+            <li>壞 Prompt vs. 好 Prompt 對比示範</li>
+            <li>每位學員生成自己的工具 UI</li>
+            <li>匯出 HTML/CSS code，載入 Antigravity</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-left">
+          <div class="tl-time">0:35</div>
+          <div class="tl-min">45 分鐘</div>
+        </div>
+        <div class="tl-line-wrap">
+          <div class="tl-dot orange"></div>
+          <div class="tl-line"></div>
+        </div>
+        <div class="tl-content">
+          <div class="tl-header">
+            <span class="tl-title">Antigravity + Gemini：讓工具動起來</span>
+            <span class="tl-badge badge-hands">核心實作</span>
+          </div>
+          <div class="tl-desc">課程最核心的段落。在 Antigravity 透過 Prompt 加入工具邏輯，需要 AI 能力的學員串接 Gemini API。體驗「說需求 → 跑出來 → 調整 → 再跑」的 Vibe Coding 迭代循環。</div>
+          <ul class="tl-items-list">
+            <li>步驟一：載入 Stitch UI，確認畫面正常顯示</li>
+            <li>步驟二：用 Prompt 告訴 Antigravity 加入邏輯（含 Gemini API 串接）</li>
+            <li>步驟三：設定環境變數（Gemini API Key），本地測試功能</li>
+            <li>備用題目：AI 客戶回覆生成器 / AI 會議摘要工具 / AI 內容改寫工具</li>
+            <li>⏱ 比前一版多了 5 分鐘，讓大家有更多時間迭代調整</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-left">
+          <div class="tl-time">1:20</div>
+          <div class="tl-min">15 分鐘</div>
+        </div>
+        <div class="tl-line-wrap">
+          <div class="tl-dot green"></div>
+          <div class="tl-line"></div>
+        </div>
+        <div class="tl-content">
+          <div class="tl-header">
+            <span class="tl-title">GitHub + Vercel：部署上線，拿到你的網址</span>
+            <span class="tl-badge badge-deploy">部署</span>
+          </div>
+          <div class="tl-desc">Antigravity 直接 sync 到 GitHub，再由 Vercel 自動部署。全班同步操作，每位學員在 5 分鐘內拿到自己工具的 .vercel.app 網址，可以立刻分享給同事使用。</div>
+          <ul class="tl-items-list">
+            <li>Antigravity → GitHub：確認 Repository 建立</li>
+            <li>GitHub → Vercel：Import repo，設定環境變數，一鍵 Deploy</li>
+            <li>取得個人網址，即時試用自己的工具 🎉</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-left">
+          <div class="tl-time">1:35</div>
+          <div class="tl-min">10 分鐘</div>
+        </div>
+        <div class="tl-line-wrap">
+          <div class="tl-dot"></div>
+          <div class="tl-line"></div>
+        </div>
+        <div class="tl-content">
+          <div class="tl-header">
+            <span class="tl-title">安全習慣 + 可維護性：讓工程師接手不崩潰</span>
+            <span class="tl-badge badge-core">概念</span>
+          </div>
+          <div class="tl-desc">建立正確的開發習慣，讓業務端做出的工具未來可以安全交接給工程部門。重點覆蓋兩件事：機密資訊管理與文件撰寫。</div>
+          <ul class="tl-items-list">
+            <li>API Key 絕對不進 code：環境變數的正確做法（附真實事故案例）</li>
+            <li>請 Antigravity 自動產 README：讓任何人都能從文件接手這個專案</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-left">
+          <div class="tl-time">1:45</div>
+          <div class="tl-min">5 分鐘</div>
+        </div>
+        <div class="tl-line-wrap">
+          <div class="tl-dot green"></div>
+          <div class="tl-line"></div>
+        </div>
+        <div class="tl-content">
+          <div class="tl-header">
+            <span class="tl-title">成果展示 + 收尾</span>
+            <span class="tl-badge badge-deploy">展示</span>
+          </div>
+          <div class="tl-desc">請 2–3 位學員簡短分享自己做了什麼、解決了什麼痛點，不強制全員上台。其他人把連結丟進群組，互相試用。最後講師說明邊界與後續方向，快速收尾。</div>
+          <ul class="tl-items-list">
+            <li>2–3 位自願學員分享 Vercel 連結（每人 1 分鐘）</li>
+            <li>全員把連結丟進 LINE 群，互相試用、互相參考</li>
+            <li>講師快速說明：Vibe Coding 的邊界（原型 vs. 生產環境）</li>
+            <li>課後延伸教材介紹：LINE LIFF / Messaging API 自學指南</li>
+          </ul>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── 課前準備 ── -->
+  <div class="section-title">📋 課前準備（學員自行完成）</div>
+  <div class="section-card">
+    <p style="font-size:0.87rem;color:var(--text-muted);margin-bottom:1.2rem">請在課程開始前 2 天發出課前準備指南（互動式 HTML checklist），學員自行完成以下 5 項帳號申請，預計需要 20–30 分鐘。</p>
+    <div class="prep-grid">
+      <div class="prep-item">
+        <div class="prep-num">1</div>
+        <div class="prep-text">
+          <h5>Google 帳號（Gmail）</h5>
+          <p>用於登入 Stitch 及 AI Studio，個人帳號即可</p>
+        </div>
+      </div>
+      <div class="prep-item">
+        <div class="prep-num">2</div>
+        <div class="prep-text">
+          <h5>Gemini API Key</h5>
+          <p>至 Google AI Studio 免費申請，供課程中串接 AI 功能</p>
+        </div>
+      </div>
+      <div class="prep-item">
+        <div class="prep-num">3</div>
+        <div class="prep-text">
+          <h5>Antigravity 帳號</h5>
+          <p>免費方案，2 小時課程額度完全足夠</p>
+        </div>
+      </div>
+      <div class="prep-item">
+        <div class="prep-num">4</div>
+        <div class="prep-text">
+          <h5>GitHub 帳號</h5>
+          <p>免費，用於儲存程式碼與部署橋接</p>
+        </div>
+      </div>
+      <div class="prep-item">
+        <div class="prep-num">5</div>
+        <div class="prep-text">
+          <h5>Vercel 帳號</h5>
+          <p>用 GitHub 帳號登入，免費方案即可部署個人工具</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── 延伸教材 ── -->
+  <div class="section-title">📦 課後延伸教材</div>
+  <div class="ext-grid">
+    <div class="ext-card">
+      <h4>💬 LINE LIFF 串接</h4>
+      <p>把 Vercel 上的網頁工具嵌入 LINE 內建瀏覽器。使用者在 LINE 聊天室點選按鈕，直接在 LINE 裡打開你的工具，並可讀取 LINE 使用者資料。</p>
+      <p class="ext-when">適合對象：工具有複雜表單、圖表或多個畫面的學員</p>
+    </div>
+    <div class="ext-card">
+      <h4>🤖 LINE Messaging API Bot</h4>
+      <p>讓使用者在 LINE 聊天視窗直接傳訊息，後端呼叫 Gemini 後回覆。打字即可互動，是 AI 助理類工具最直覺的使用情境。</p>
+      <p class="ext-when">適合對象：工具以問答互動為主的學員</p>
+    </div>
+  </div>
+
+  <!-- ── 預期成果 ── -->
+  <div class="section-title">🎯 預期成果</div>
+  <div class="outcome-grid">
+    <div class="outcome-card indigo">
+      <h4>短期（課程結束當天）</h4>
+      <p>每位學員擁有一個真實部署、有公開網址的 AI 工具，可立即分享給同事或客戶使用，且符合基本安全規範。</p>
+    </div>
+    <div class="outcome-card green">
+      <h4>中長期（課後 1–3 個月）</h4>
+      <p>業務部門能獨立驗證工具想法，縮短從「痛點發現」到「原型可用」的週期，有潛力發展為新服務或業務模式。</p>
+    </div>
+    <div class="outcome-card indigo">
+      <h4>對工程部門</h4>
+      <p>業務端提交的工具需求附有可運行的原型與 README，工程師接手評估與優化的成本大幅降低。</p>
+    </div>
+    <div class="outcome-card green">
+      <h4>對組織</h4>
+      <p>建立非技術人員具備基礎開發能力的文化，降低小工具開發對工程資源的佔用，提升整體組織靈活度。</p>
+    </div>
+  </div>
+
+  <!-- ── 風險 ── -->
+  <div class="section-title">⚠️ 風險與對策</div>
+  <div class="section-card" style="padding:0; overflow:hidden;">
+    <table class="risk-table">
+      <thead>
+        <tr>
+          <th>風險</th>
+          <th>等級</th>
+          <th>對策</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>學員課前未完成帳號申請，影響進度</td>
+          <td><span class="risk-level level-medium">中</span></td>
+          <td>課前 2 天發互動式 checklist，課前 1 天 follow up 確認完成率</td>
+        </tr>
+        <tr>
+          <td>2 小時時間不夠，部分學員無法完成</td>
+          <td><span class="risk-level level-medium">中</span></td>
+          <td>各段落設計計時器，準備「救援 code」讓卡關學員快速繼續；未完成者課後可用錄影補做</td>
+        </tr>
+        <tr>
+          <td>Antigravity 免費額度在多人同時使用時受限</td>
+          <td><span class="risk-level level-low">低</span></td>
+          <td>免費方案額度對 2 小時工作坊足夠；如遇問題可暫時改用 Cursor 或直接複製 code</td>
+        </tr>
+        <tr>
+          <td>學員做出的工具有資安疑慮（API Key 外露）</td>
+          <td><span class="risk-level level-low">低</span></td>
+          <td>課程中明確說明環境變數使用規範，所有 key 均存於 Vercel，不進入 GitHub codebase</td>
+        </tr>
+        <tr>
+          <td>學員課後缺乏繼續使用的動力</td>
+          <td><span class="risk-level level-low">低</span></td>
+          <td>課程成果直接可用（非練習題），建立 LINE 群組持續分享與交流</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
+
+<!-- Print button -->
+<button class="print-btn no-print" onclick="window.print()">
+  🖨 列印 / 存成 PDF
+</button>
+
+<footer>
+  Vibe Coding Workshop 課綱提案 &nbsp;·&nbsp; Cofit &nbsp;·&nbsp; 準備人：Aaron Su
+</footer>
+
+<script>
+  const d = new Date();
+  document.getElementById('today').textContent =
+    d.getFullYear() + ' / ' + String(d.getMonth()+1).padStart(2,'0') + ' / ' + String(d.getDate()).padStart(2,'0');
+</script>
+</body>
+</html>

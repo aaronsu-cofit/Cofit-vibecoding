@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vibe Coding Workshop｜課前準備指南</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --surface2: #22263a;
+    --border: #2e3350;
+    --accent: #6c63ff;
+    --accent2: #00d4aa;
+    --accent3: #ff6b6b;
+    --text: #e8eaf6;
+    --text-muted: #8b92b8;
+    --success: #00d4aa;
+    --warning: #ffb347;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans TC', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.7;
+  }
+
+  /* ── Header ── */
+  .hero {
+    background: linear-gradient(135deg, #1a1d27 0%, #0f1117 50%, #12172a 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 3rem 2rem 2rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -50%; left: -50%;
+    width: 200%; height: 200%;
+    background: radial-gradient(circle at 60% 40%, rgba(108,99,255,0.08) 0%, transparent 60%),
+                radial-gradient(circle at 30% 70%, rgba(0,212,170,0.06) 0%, transparent 50%);
+    pointer-events: none;
+  }
+  .badge {
+    display: inline-block;
+    background: rgba(108,99,255,0.15);
+    border: 1px solid rgba(108,99,255,0.4);
+    color: #a89fff;
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 0.3rem 0.9rem;
+    border-radius: 999px;
+    margin-bottom: 1.2rem;
+  }
+  .hero h1 {
+    font-size: clamp(1.8rem, 5vw, 2.6rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-bottom: 0.6rem;
+  }
+  .hero h1 span { color: var(--accent); }
+  .hero p {
+    color: var(--text-muted);
+    font-size: 1.05rem;
+    max-width: 500px;
+    margin: 0 auto 1.8rem;
+  }
+
+  /* ── Progress bar ── */
+  .progress-wrap {
+    max-width: 520px;
+    margin: 0 auto;
+  }
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    margin-bottom: 0.4rem;
+  }
+  .progress-bar-bg {
+    height: 8px;
+    background: var(--surface2);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 999px;
+    width: 0%;
+    transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  /* ── Main layout ── */
+  .container {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 2.5rem 1.5rem 4rem;
+  }
+
+  /* ── Time estimate banner ── */
+  .time-banner {
+    background: rgba(255,179,71,0.08);
+    border: 1px solid rgba(255,179,71,0.25);
+    border-radius: 12px;
+    padding: 1rem 1.4rem;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    margin-bottom: 2.5rem;
+    font-size: 0.9rem;
+    color: #ffd080;
+  }
+  .time-banner .icon { font-size: 1.3rem; flex-shrink: 0; }
+
+  /* ── Section ── */
+  .section {
+    margin-bottom: 1.5rem;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    transition: border-color 0.3s;
+  }
+  .section.done {
+    border-color: rgba(0,212,170,0.4);
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.2rem 1.5rem;
+    cursor: pointer;
+    user-select: none;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    transition: background 0.2s;
+  }
+  .section-header:hover { background: var(--surface2); }
+
+  .section-icon {
+    width: 40px; height: 40px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+  }
+  .icon-google  { background: rgba(66,133,244,0.15); }
+  .icon-gemini  { background: rgba(108,99,255,0.15); }
+  .icon-antg    { background: rgba(0,212,170,0.12); }
+  .icon-github  { background: rgba(200,200,200,0.1); }
+  .icon-vercel  { background: rgba(255,255,255,0.08); }
+
+  .section-title-wrap { flex: 1; }
+  .section-title {
+    font-size: 1rem;
+    font-weight: 600;
+  }
+  .section-subtitle {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    margin-top: 0.1rem;
+  }
+  .section-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .time-tag {
+    font-size: 0.72rem;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 0.2rem 0.6rem;
+    border-radius: 6px;
+  }
+  .chevron {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    transition: transform 0.3s;
+  }
+  .section.open .chevron { transform: rotate(180deg); }
+
+  .section-body {
+    padding: 1.4rem 1.5rem;
+    display: none;
+    border-top: 1px solid var(--border);
+  }
+  .section.open .section-body { display: block; }
+
+  /* ── Steps ── */
+  .step {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 0.8rem 0;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+  .step:last-child { border-bottom: none; padding-bottom: 0; }
+
+  .step-check {
+    width: 22px; height: 22px;
+    border-radius: 6px;
+    border: 2px solid var(--border);
+    background: transparent;
+    cursor: pointer;
+    flex-shrink: 0;
+    margin-top: 2px;
+    appearance: none;
+    -webkit-appearance: none;
+    position: relative;
+    transition: all 0.2s;
+  }
+  .step-check:checked {
+    background: var(--accent2);
+    border-color: var(--accent2);
+  }
+  .step-check:checked::after {
+    content: '✓';
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    color: #0f1117;
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+
+  .step-content { flex: 1; }
+  .step-title {
+    font-size: 0.92rem;
+    font-weight: 500;
+    line-height: 1.4;
+  }
+  .step input:checked ~ .step-content .step-title {
+    text-decoration: line-through;
+    color: var(--text-muted);
+  }
+  .step-desc {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    margin-top: 0.3rem;
+    line-height: 1.5;
+  }
+
+  /* ── Link button ── */
+  .link-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background: rgba(108,99,255,0.1);
+    border: 1px solid rgba(108,99,255,0.3);
+    color: #a89fff;
+    font-size: 0.78rem;
+    padding: 0.25rem 0.7rem;
+    border-radius: 6px;
+    text-decoration: none;
+    margin-top: 0.5rem;
+    transition: all 0.2s;
+    cursor: pointer;
+  }
+  .link-btn:hover {
+    background: rgba(108,99,255,0.2);
+    border-color: rgba(108,99,255,0.5);
+  }
+
+  /* ── Callout ── */
+  .callout {
+    border-radius: 10px;
+    padding: 0.9rem 1.1rem;
+    font-size: 0.84rem;
+    margin-top: 1rem;
+    display: flex;
+    gap: 0.7rem;
+    align-items: flex-start;
+  }
+  .callout.tip  { background: rgba(108,99,255,0.08); border: 1px solid rgba(108,99,255,0.2); color: #c0b8ff; }
+  .callout.warn { background: rgba(255,107,107,0.08); border: 1px solid rgba(255,107,107,0.2); color: #ffb3b3; }
+  .callout.info { background: rgba(0,212,170,0.07); border: 1px solid rgba(0,212,170,0.2); color: #80ffe8; }
+  .callout-icon { font-size: 1rem; flex-shrink: 0; margin-top: 1px; }
+
+  /* ── Code snippet ── */
+  .code-wrap {
+    background: #0a0d16;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.7rem 1rem;
+    font-family: 'SF Mono', 'Fira Code', 'Courier New', monospace;
+    font-size: 0.8rem;
+    color: var(--accent2);
+    margin-top: 0.5rem;
+    word-break: break-all;
+    position: relative;
+  }
+
+  /* ── API key box ── */
+  .api-key-box {
+    background: var(--surface2);
+    border: 1px dashed var(--border);
+    border-radius: 8px;
+    padding: 0.8rem 1rem;
+    margin-top: 0.8rem;
+  }
+  .api-key-box label {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    display: block;
+    margin-bottom: 0.4rem;
+  }
+  .api-key-box input[type="text"] {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0.5rem 0.8rem;
+    color: var(--text);
+    font-family: monospace;
+    font-size: 0.82rem;
+    outline: none;
+  }
+  .api-key-box input[type="text"]:focus {
+    border-color: var(--accent);
+  }
+  .api-key-box .hint {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    margin-top: 0.4rem;
+  }
+
+  /* ── Completion card ── */
+  .complete-card {
+    display: none;
+    background: linear-gradient(135deg, rgba(0,212,170,0.08), rgba(108,99,255,0.08));
+    border: 1px solid rgba(0,212,170,0.3);
+    border-radius: 16px;
+    padding: 2rem;
+    text-align: center;
+    margin-top: 2rem;
+  }
+  .complete-card.show { display: block; }
+  .complete-card .big-emoji { font-size: 3rem; margin-bottom: 0.8rem; }
+  .complete-card h2 { font-size: 1.4rem; color: var(--accent2); margin-bottom: 0.5rem; }
+  .complete-card p { color: var(--text-muted); font-size: 0.9rem; }
+
+  /* ── Footer ── */
+  footer {
+    text-align: center;
+    padding: 2rem;
+    color: var(--text-muted);
+    font-size: 0.78rem;
+    border-top: 1px solid var(--border);
+  }
+
+  @media (max-width: 480px) {
+    .section-header { padding: 1rem 1.1rem; }
+    .section-body { padding: 1rem 1.1rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ── HERO ── -->
+<div class="hero">
+  <div class="badge">🚀 Workshop Pre-work</div>
+  <h1>課前準備指南<br><span>Vibe Coding Workshop</span></h1>
+  <p>請在課程開始前完成以下設定，預計需要 20–30 分鐘。課堂上我們直接開始做！</p>
+  <div class="progress-wrap">
+    <div class="progress-label">
+      <span>完成進度</span>
+      <span id="prog-text">0 / 14 項已完成</span>
+    </div>
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="prog-fill"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ── MAIN ── -->
+<div class="container">
+
+  <div class="time-banner">
+    <span class="icon">⏱</span>
+    <span>建議按順序完成，每個步驟都有連結可以直接點開。如果有任何問題，請在課程 LINE 群組裡發問。</span>
+  </div>
+
+  <!-- ① Google + Stitch -->
+  <div class="section open" id="sec-google">
+    <div class="section-header" onclick="toggle(this)">
+      <div class="section-icon icon-google">🔵</div>
+      <div class="section-title-wrap">
+        <div class="section-title">① Google 帳號 + Stitch</div>
+        <div class="section-subtitle">設計 UI 的工具，用 Gmail 登入即可</div>
+      </div>
+      <div class="section-meta">
+        <span class="time-tag">~3 分鐘</span>
+        <span class="chevron">▾</span>
+      </div>
+    </div>
+    <div class="section-body">
+      <div class="step">
+        <input type="checkbox" class="step-check" onchange="updateProgress()">
+        <div class="step-content">
+          <div class="step-title">確認你有 Google 帳號（Gmail）</div>
+          <div class="step-desc">個人 Gmail 就可以，不需要公司帳號。</div>
+        </div>
+      </div>
+      <div class="step">
+        <input type="checkbox" class="step-check" onchange="updateProgress()">
+        <div class="step-content">
+          <div class="step-title">開啟 Google Stitch，確認能正常登入</div>
+          <div class="step-desc">用你的 Google 帳號登入，看到畫布頁面就成功了。</div>
+          <a class="link-btn" href="https://stitch.withgoogle.com" target="_blank">→ 開啟 Stitch</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ② Gemini API Key -->
+  <div class="section" id="sec-gemini">
+    <div class="section-header" onclick="toggle(this)">
+      <div class="section-icon icon-gemini">✨</div>
+      <div class="section-title-wrap">
+        <div class="section-title">② Gemini API Key</div>
+        <div class="section-subtitle">讓你的工具擁有 AI 能力，免費額度超夠用</div>
+      </div>
+      <div class="section-meta">
+        <span class="time-tag">~5 分鐘</span>
+        <span class="chevron">▾</span>
+      </div>
+    </div>
+    <div class="section-body">
+      <div class="step">
+        <input type="checkbox" class="step-check" onchange="updateProgress()">
+        <div class="step-content">
+          <div class="step-title">前往 Google AI Studio</div>
+          <div class="step-desc">用 Google 帳號登入，點右上角「Sign in」。</div>
+          <a class="link-btn" href="https://aistudio.google.com" target="_blank">→ 開啟 AI Studio</a>
+        </div>
+      </div>
+      <div class="step">
+        <input type="checkbox" class="step-check" onchange="updateProgress()">
+        <div class="step-content">
+          <div class="step-title">點擊左側選單「Get API key」</div>
+          <div class="step-desc">進入 API Keys 頁面。</div>
+        </div>
+      </div>
+      <div class="step">
+        <input type="checkbox" class="step-check" onchange="updateProgress()">
+        <div class="step-content">
+          <div class="step-title">點「Create API key」，選「Create API key in new project」</div>
+          <div class="step-desc">等幾秒鐘，系統會生成一組 key。</div>
+        </div>
+      </div>
+      <div class="step">
+        <input type="checkbox" class="step-check" onchange="updateProgress()">
+        <div class="step-content">
+          <div class="step-title">複製 API Key 並貼在下方欄位保存</div>
+          <div class="step-desc">格式長這樣：<span style="color:var(--accent2)">AIzaSy...</span>（約 39 個字元）</div>
+          <div class="api-key-box">
+            <label>📋 暫存你的 Gemini API Key（只存在你的瀏覽器，不會傳出去）</label>
+            <input type="text" id="gemini-key" placeholder="貼入 AIzaSy... 開頭的 key" oninput="saveKey('gemini', this.value)">
+            <div class="hint">⚠️ 課程結束後記得把 key 存到記事本，清除瀏覽器後這裡會消失。</div>
+          </div>
+        </div>
+      </div>
+      <div class="callout warn">
+        <span class="callout-icon">🔐</span>
+        <span>API Key 就像密碼，不要分享給別人、不要貼在公開的地方。課程中我們會教你怎麼安全地使用它。</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ③ Antigravity -->
+  <div class="section" id="sec-antg">
+    <div class="section-header" onclick="toggle(this)">
+      <div class="section-icon icon-antg">🪐</div>
+      <div class="section-title-wrap">
+        <div class="section-title">③ Antigravity</div>
+        <div class="section-subtitle">AI 全端開發 IDE，幫你把設計變成真實的程式</div>
+      </div>
+      <div class="section-meta">
+        <span class="time-tag">~5 分鐘</span>
+        <span class="chevron">▾</span>
+      </div>
+    </div>
+    <div class="section-body">
+      <div class="step">
+        <input type="checkbox" class="step-check" onchange="updateProgress()">
+        <div class="step-content">
+          <div class="step-title">前往 Antigravity 官網並申請免費帳號</div>
+          <a class="link-btn" href="https://antigravity.codes" target="_blank">→ 開啟 Antigravity</a>
+        </div>
+      </div>
+      <div class="step">
+        <input type="checkbox" class="step-check" onchange="updateProgress()">
+        <div class="step-content">
+          <div class="step-title">完成 Email 驗證，確認可以進入工作區畫面</div>
+          <div class="step-desc">看到新建專案的入口就代表設定成功。</div>
+        </div>
+      </div>
+      <div class="callout tip">
+        <span class="callout-icon">💡</span>
+        <span>免費方案的額度對 2 小時課程完全足夠。不需要升級付費版。</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ④ GitHub -->
+  <div class="section" id="sec-github">
+    <div class="section-header" onclick="toggle(this)">
+      <div class="section-icon icon-github">🐙</div>
+      <div class="section-title-wrap">
+        <div class="section-title">④ GitHub</div>
+        <div class="section-subtitle">儲存你的程式碼，也是部署到 Vercel 的橋梁</div>
+      </div>
+      <div class="section-meta">
+        <span class="time-tag">~5 分鐘</span>
+        <span class="chevron">▾</span>
+      </div>
+    </div>
+    <div class="section-body">
+      <div class="step">
+        <input type="checkbox" class="step-check" onchange="updateProgress()">
+        <div class="step-content">
+          <div class="step-title">前往 GitHub，點「Sign up」申請免費帳號</div>
+          <div class="step-desc">已有帳號的人確認可以登入即可。</div>
+          <a class="link-btn" href="https://github.com/signup" target="_blank">→ 申請 GitHub 帳號</a>
+        </div>
+      </div>
+      <div class="step">
+        <input type="checkbox" class="step-check" onchange="updateProgress()">
+        <div class="step-content">
+          <div class="step-title">完成信箱驗證，確認可以登入 GitHub</div>
+          <div class="step-desc">進到 Dashboard 頁面（看到 Repositories 選單）就代表成功。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ⑤ Vercel -->
+  <div class="section" id="sec-vercel">
+    <div class="section-header" onclick="toggle(this)">
+      <div class="section-icon icon-vercel">▲</div>
+      <div class="section-title-wrap">
+        <div class="section-title">⑤ Vercel</div>
+        <div class="section-subtitle">一鍵部署，讓你的工具有真實的網址</div>
+      </div>
+      <div class="section-meta">
+        <span class="time-tag">~3 分鐘</span>
+        <span class="chevron">▾</span>
+      </div>
+    </div>
+    <div class="section-body">
+      <div class="step">
+        <input type="checkbox" class="step-check" onchange="updateProgress()">
+        <div class="step-content">
+          <div class="step-title">前往 Vercel，點「Sign Up」→ 選「Continue with GitHub」</div>
+          <div class="step-desc">用 GitHub 帳號登入最方便，之後部署時不需要再手動串接。</div>
+          <a class="link-btn" href="https://vercel.com/signup" target="_blank">→ 申請 Vercel 帳號</a>
+        </div>
+      </div>
+      <div class="step">
+        <input type="checkbox" class="step-check" onchange="updateProgress()">
+        <div class="step-content">
+          <div class="step-title">確認可以進入 Vercel Dashboard，看到「New Project」按鈕</div>
+        </div>
+      </div>
+      <div class="callout info">
+        <span class="callout-icon">🎉</span>
+        <span>完成以上設定後，你已經準備好了！課程當天直接打開這份指南當參考就可以。</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Done Card -->
+  <div class="complete-card" id="complete-card">
+    <div class="big-emoji">🚀</div>
+    <h2>全部完成！你準備好了</h2>
+    <p>課程當天直接帶著電腦來就好。<br>有問題隨時在 LINE 群組發問。</p>
+  </div>
+
+</div>
+
+<!-- ── FOOTER ── -->
+<footer>
+  Vibe Coding Workshop by Cofit &nbsp;·&nbsp; 有問題請聯繫講師
+</footer>
+
+<script>
+  const TOTAL = 14;
+
+  // Restore checkboxes from localStorage
+  document.querySelectorAll('.step-check').forEach((cb, i) => {
+    if (localStorage.getItem('vw_check_' + i) === '1') {
+      cb.checked = true;
+    }
+    cb.addEventListener('change', () => {
+      localStorage.setItem('vw_check_' + i, cb.checked ? '1' : '0');
+      updateProgress();
+    });
+  });
+
+  // Restore API key
+  const savedKey = localStorage.getItem('vw_gemini_key');
+  if (savedKey) document.getElementById('gemini-key').value = savedKey;
+
+  function saveKey(name, val) {
+    localStorage.setItem('vw_' + name + '_key', val);
+  }
+
+  function updateProgress() {
+    const checks = document.querySelectorAll('.step-check');
+    const done = Array.from(checks).filter(c => c.checked).length;
+    const pct = Math.round((done / TOTAL) * 100);
+    document.getElementById('prog-fill').style.width = pct + '%';
+    document.getElementById('prog-text').textContent = `${done} / ${TOTAL} 項已完成`;
+
+    // Section done state
+    document.querySelectorAll('.section').forEach(sec => {
+      const secChecks = sec.querySelectorAll('.step-check');
+      const allDone = secChecks.length > 0 && Array.from(secChecks).every(c => c.checked);
+      sec.classList.toggle('done', allDone);
+    });
+
+    // Complete card
+    document.getElementById('complete-card').classList.toggle('show', done === TOTAL);
+  }
+
+  function toggle(header) {
+    const sec = header.closest('.section');
+    sec.classList.toggle('open');
+  }
+
+  updateProgress();
+</script>
+</body>
+</html>
